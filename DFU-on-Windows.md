@@ -2,7 +2,7 @@
 
 Many STM32 microcontrollers have a bootloader supporting the USB DFU protocol. So firmware can be installed without the need for a debug adapter. Instead, inexpensive development boards like the Black Pill board are directly connected via USB to a computer.
 
-[[/image/blackpill_board.png|alt=BlackPill STM32 development board]]
+[[/images/blackpill_board.png|alt=BlackPill STM32 development board]]
 
 
 Even though the DFU protocol is a standardized USB class, Windows does not provide a DFU driver for it. In fact, no driver is installed and the board is is not accessible in DFU mode.
