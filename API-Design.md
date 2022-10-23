@@ -1,9 +1,7 @@
-# API Design
-
 The API design was heavily influenced by the [WebUSB Javascript API](https://wicg.github.io/webusb/) proposed by Google and implemented in Chrome.
 
 
-## `USB` as the entry point
+# `USB` as the entry point
 
 The single entry point is the class [`USB`](https://javadoc.io/doc/net.codecrete.usb/java-does-usb/latest/net.codecrete.usb/net/codecrete/usb/USB.html). It lists all connected device, gets a specific device and provides notifications about connected and disconnected classes. The direct or indirect result of all methods is a [`USBDevice`](https://javadoc.io/doc/net.codecrete.usb/java-does-usb/latest/net.codecrete.usb/net/codecrete/usb/USBDevice.html) instance.
 
@@ -20,7 +18,7 @@ USB.setOnDeviceConnected((device) -> System.out.println("Connected: " + device.t
 ```
 
 
-## `USBDevice` for all USB operations
+# `USBDevice` for all USB operations
 
 [`USBDevice`](https://javadoc.io/doc/net.codecrete.usb/java-does-usb/latest/net.codecrete.usb/net/codecrete/usb/USBDevice.html) instance provide all the method to communicate with a USB device.
 
@@ -42,7 +40,7 @@ This approach simplifies working with USB devices.
 Any [`USB`](https://javadoc.io/doc/net.codecrete.usb/java-does-usb/latest/net.codecrete.usb/net/codecrete/usb/USB.html) method will always return the same [`USBDevice`](https://javadoc.io/doc/net.codecrete.usb/java-does-usb/latest/net.codecrete.usb/net/codecrete/usb/USBDevice.html) instance for a connected USB device. This is applies as long as the device remains connected. If it is unplugged and plugged in again, a new instance will be created and the old one – if retained to despite the device being disconnected – will no longer work.
 
 
-### Lifecycle of `USBDevice` instances
+## Lifecycle of `USBDevice` instances
 
 Instances of [`USBDevice`](https://javadoc.io/doc/net.codecrete.usb/java-does-usb/latest/net.codecrete.usb/net/codecrete/usb/USBDevice.html) are created when a USB device is plugged in, and all related resources are released when the device is disconnected. Additionally, when the [`USB`](https://javadoc.io/doc/net.codecrete.usb/java-does-usb/latest/net.codecrete.usb/net/codecrete/usb/USB.html) class is accessed for the first time, instances are created for the already plugged in USB devices.
 
@@ -67,7 +65,7 @@ device.close();
 The effect of opening the device and claiming an interface differs slightly between operating systems. One or the other will establish exclusive access to the USB device or to the USB interface and prevent other applications from opening the same device and/or claiming the same interface.
 
 
-## Endpoint number vs endpoint address
+# Endpoint number vs endpoint address
 
 The USB standard uses a single byte to refer to an endpoint. The most significant bit of the byte indicates the direction of the communication:
 
