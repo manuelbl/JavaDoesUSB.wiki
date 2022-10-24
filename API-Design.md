@@ -88,3 +88,12 @@ Endpoint 0 is always the device's control endpoint. The endpoint address is alwa
 A pair of endpoints with the same endpoint number but different direction do not need to be related in a way. They can have different transfer type and serve to entirely different purposes.
 
 This library always uses the endpoint number and a direction, and not the endpoint address. The direction is usually specified by the method, e.g. [`transferIn(int)`](https://javadoc.io/static/net.codecrete.usb/java-does-usb/0.4.0/net.codecrete.usb/net/codecrete/usb/USBDevice.html#transferIn(int)), sometimes as an argument, e.g. [`clearHalt(USBDirection,int)`](https://javadoc.io/static/net.codecrete.usb/java-does-usb/0.4.0/net.codecrete.usb/net/codecrete/usb/USBDevice.html#clearHalt(net.codecrete.usb.USBDirection,int))
+
+
+# Integer data types
+
+The public interface of this library uses the type `int` for all integer types, even if the valid range for a particular method or data structure would fit into a 8-bit byte or a 16-bit short.
+
+This choice simplifies the use of the library, in particular since the 8-bit and 16-bit values in the USB standard are always unsigned types while `byte` and `short` in Java are signed types.
+
+Using `int`, the library takes care of the required conversion from an to `byte` and `short`. In particular converting from `byte` or `short` to `int` is tricky if the value is supposed to be unsigned.

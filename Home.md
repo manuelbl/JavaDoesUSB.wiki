@@ -1,2 +1,3 @@
 - [API Design](API-Design)
+- [Architecutre](Architecture)
 - [DFU on Windows](DFU-on-Windows)

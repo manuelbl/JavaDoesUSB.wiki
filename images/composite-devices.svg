@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="548px" height="327px" viewBox="0 0 548 327" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="background: #FFFFFF;">
+    <!-- Generator: Sketch 52.6 (67491) - http://www.bohemiancoding.com/sketch -->
+    <title>Slice</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Group-2" transform="translate(20.000000, 120.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="192" height="62"></rect>
+            <text id="Interface-1:-Mass-St" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="31" y="28">Interface 1:</tspan>
+                <tspan x="31" y="42">Mass Storage</tspan>
+            </text>
+        </g>
+        <g id="Group-2-Copy-2" transform="translate(20.000000, 182.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="192" height="62"></rect>
+            <text id="Interface-2:-Serial" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="31" y="28">Interface 2:</tspan>
+                <tspan x="31" y="42">Serial (CDC Communication)</tspan>
+            </text>
+        </g>
+        <g id="Group-2-Copy-4" transform="translate(212.000000, 182.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="79" height="124"></rect>
+            <text id="Interface-Associatio" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="13" y="58">Interface </tspan>
+                <tspan x="13" y="72">Association</tspan>
+            </text>
+        </g>
+        <g id="Group-2-Copy-3" transform="translate(20.000000, 244.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="192" height="62"></rect>
+            <text id="Interface-3:-Serial" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="31" y="28">Interface 3:</tspan>
+                <tspan x="31" y="42">Serial (CDC Data)</tspan>
+            </text>
+        </g>
+        <g id="Group-2-Copy" transform="translate(20.000000, 58.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="192" height="62"></rect>
+            <text id="Interface-0:-ST-Link" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="31" y="28">Interface 0:</tspan>
+                <tspan x="31" y="42">ST-Link</tspan>
+            </text>
+        </g>
+        <g id="Group-2-Copy-5" transform="translate(335.000000, 58.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="192" height="62"></rect>
+            <text id="ST-Link" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="31" y="36">ST-Link</tspan>
+            </text>
+        </g>
+        <g id="Group-2-Copy-6" transform="translate(335.000000, 120.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="192" height="62"></rect>
+            <text id="Mass-Storage" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="31" y="36">Mass Storage</tspan>
+            </text>
+        </g>
+        <g id="Group-2-Copy-7" transform="translate(335.000000, 182.000000)">
+            <rect id="Rectangle" stroke="#979797" fill="#EEEEEE" x="0.5" y="0.5" width="192" height="124"></rect>
+            <text id="Serial" font-family="Helvetica" font-size="12" font-weight="normal" fill="#000000">
+                <tspan x="31" y="67">Serial</tspan>
+            </text>
+        </g>
+        <text id="Interfaces" font-family="Helvetica-Bold, Helvetica" font-size="12" font-weight="bold" fill="#000000">
+            <tspan x="21" y="31">Interfaces</tspan>
+        </text>
+        <text id="Functions" font-family="Helvetica-Bold, Helvetica" font-size="12" font-weight="bold" fill="#000000">
+            <tspan x="335" y="31">Functions</tspan>
+        </text>
+    </g>
+</svg>
