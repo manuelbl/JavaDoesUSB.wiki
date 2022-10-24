@@ -1,3 +1,4 @@
 - [API Design](API-Design)
-- [Architecutre](Architecture)
+- [Architecture](Architecture)
+- [Composite Devices and Interface Associations](Composite-Devices-and-Interface-Associations)
 - [DFU on Windows](DFU-on-Windows)
