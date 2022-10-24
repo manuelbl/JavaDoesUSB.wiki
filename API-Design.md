@@ -58,7 +58,7 @@ device.claimInterface(0);
 
 // communicate with endpoints...
 
-device.releaseInterface(0); // optiona
+device.releaseInterface(0); // optional
 device.close();
 ```
 

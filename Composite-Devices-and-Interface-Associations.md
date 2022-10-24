@@ -7,7 +7,7 @@ If a composite device is plugged in, it will likely appear as multiple devices i
 
 # Interface associations
 
-Some devices use multiple USB interfaces, but the interfaces should be treated as a single device. An example is a virtual serial port using the USB CDC standard. It requires two interfaces: the CDC data interface for sending and receiving the serial data as well as the CDC communication interface for notifying the host about communication errors (parity error etc.) and changes to input signals (DCD, DSR etc.). To ensure that it appears as a single device, the confiugration description contains an *interface association descriptor (IAD)* declaring that the two interfaces are associated (belong together).
+Some devices use multiple USB interfaces, but the interfaces should be treated as a single device. An example is a virtual serial port using the USB CDC standard. It requires two interfaces: the CDC data interface for sending and receiving the serial data as well as the CDC communication interface for notifying the host about communication errors (parity error etc.) and changes to input signals (DCD, DSR etc.). To ensure that it appears as a single device, the configuration description contains an *interface association descriptor (IAD)* declaring that the two interfaces are associated (belong together).
 
 
 # Composite devices with interface associations

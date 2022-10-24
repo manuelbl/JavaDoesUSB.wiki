@@ -2,4 +2,5 @@
 - [Architecture](Architecture)
 - [Composite Devices and Interface Associations](Composite-Devices-and-Interface-Associations)
 - [Linux Implementation](Linux-Implementation)
+- [MacOS Implementation](MacOS-Implementation)
 - [DFU on Windows](DFU-on-Windows)
