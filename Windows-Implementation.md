@@ -11,14 +11,14 @@ In order to get details about a USB device, a [`DeviceIoControl`](https://learn.
 
 Composite devices are represented as a parent and multiple child devices. The code assumes that a device is a composite device if `usbccgp` (USB Generic Parent Driver) is used as the device's driver (Windows calls it "device service").
 
-Enumerating the child devices is not too difficult but determining the device path is. The implemented solution is to open the registry key for device configuration infomration ([`SetupDiOpenDiRegKey`](https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdiopendevregkey)), lookup the registry value `DeviceInterfaceGUIDs`, split it into a list of GUIDs and finally use the Setup API for each one to look up the device path until the first one succeeds.
+Enumerating the child devices is not too difficult but determining the device path is. The implemented solution is to open the registry key for device configuration information ([`SetupDiOpenDiRegKey`](https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdiopendevregkey)), lookup the registry value `DeviceInterfaceGUIDs`, split it into a list of GUIDs and finally use the Setup API for each one to look up the device path until the first one succeeds.
 
 A further challenges is to figure out which USB interfaces the child device is responsible for as this information will be needed to use the *WinUSB* APIs. A child device can be responsible for a single USB interface, or for multiple ones. In the case of multiple ones, they must have consecutive numbers (given how interface associations work). The implemented solution determines uses the list of hardware IDs and scans them for the pattern `USB\VID_nnnn&PID_nnnn&MI_nn`. The last 2 digits (`nn`) in this pattern represent the number of the child device's first interface. The pattern is documented by Microsoft in [Multiple-Interface USB Devices](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/standard-usb-identifiers#multiple-interface-usb-devices). But it is unclear if this will always stay like this.
 
 
 # Device monitoring
 
-Notifications about connected and disconnected devices are registered with the *Kernel32* function [`RegisterDeviceNotification`](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerdevicenotificationw), and not with a Setup API function as one would expect. In line with the original Windows architecture, notification messages are sent to a window. To receive them, a so called *Message-Only Window" is created. It never appears on screen and is excluded from most enumeration of windows to not confuse UI applications.
+Notifications about connected and disconnected devices are registered with the *Kernel32* function [`RegisterDeviceNotification`](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerdevicenotificationw), and not with a Setup API function as one would expect. In line with the original Windows architecture, notification messages are sent to a window. To receive them, a so called *Message-Only Window* is created. It never appears on screen and is excluded from most enumeration of windows to not confuse UI applications.
 
 An upcall stub of the Foreign Function & Memory API is used to register Java code as the message handler for the window.
 
@@ -27,7 +27,7 @@ The background process waits in a window message loop for the next event.
 
 # Communication with the device
 
-As described in [Composite Devices and Interface Associations](Composite-Devices-and-Interface-Associations), a composite USB device consists of multiple function and each function is represented as a seperate Windows device in Windows. Before communicating with an endpoint, the correct child device and the correct interface must be opened.
+As described in [Composite Devices and Interface Associations](Composite-Devices-and-Interface-Associations), a composite USB device consists of multiple function and each function is represented as a separate Windows device in Windows. Before communicating with an endpoint, the correct child device and the correct interface must be opened.
 
 There are no APIs to retrieve the list of functions. So the configuration descriptor (including the interface association descriptors) is parsed. The result is a list of functions. Each function consists of the interface number of the first interface and the count of interfaces. This is matched with the details of the child devices.
 
@@ -40,6 +40,8 @@ Aside from the challenges with composite devices and multiple interface, the *Wi
 
 # `GetLastError()`
 
-The Windows implementation suffers from a short-coming in the current state of the Foreign Function & Memory API: the last error code is sometimes overwritten by the JVM. There is currently no solution for it.
+The Windows implementation suffers from a short-coming in the current state of the Foreign Function & Memory (FFM) API: the last error code is sometimes overwritten by the JVM. In JDK 19, there is no solution for it.
 
 As a workaround, error handling code is reduced, e.g. if a function call indicates an error, it is assumed that it was a timeout as the real error reason cannot be determined reliably.
+
+In JDK 20, the FFM supports linker options for `GetLastError()`. They add an additional parameter to the method call for safely retrieving the last error. Unfortunately, it is not yet support by *jextract*. So a large number of wrapper functions for Windows SDK had to be created manually. See *jdk20* branch for more details.
