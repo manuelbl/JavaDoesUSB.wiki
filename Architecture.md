@@ -22,3 +22,14 @@ Most of the registry code is in operating system specific subclasses as it mainl
 # `USBDevice`
 
 The implementations of `USBDevice` are mostly operating system specific as well. Most code can be found in the specific subclasses. The intermediate class `USBDeviceImpl` contains the common code, mainly related to descriptive information about the devices and its interfaces and endpoints.
+
+
+# Asynchronous Transfers
+
+At the core, all transfers from and to endpoints are executed asynchronously. The `EndpointInputStream` and `EndpointOutputStream` returned by `USBDevice.openInputStream()` and `USBDevice.openOutputStream()` use multiple concurrent asynchronous transfers to achieve a high througput. Blocking methdos like `USBDevice.transferIn()` and `USBDevice.transferOut()` are blocking wrappers around the asynchronous transfers. Currently, no API is offered to use the asynchronous functions directly.
+
+For the implementation of asynchronous transfers, a background task is used to handle the IO completion. Each operating system has a separate implementation without shared code and without a common superclass.
+
+<img src="https://raw.githubusercontent.com/wiki/manuelbl/JavaDoesUSB/images/class-diagram-asynctask.svg?sanitize=true" alt="Class Diagram AsyncTask">
+
+When an asynchronous operation completes, a completion handler provided as part of the submitted request will be called. It is called from the background thread handling the transfer completion. It is up to the client to ensure that the completion handler only does minimal work as it would otherwise delay other asynchronous operations. Furthermore, it will need to handle it in multi-threading safe way. In `EndpointInputStream` and `EndpointOutputStream`, the completion handler just adds the completed transfer to a `BlockingArrayQueue` instance.

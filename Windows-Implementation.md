@@ -1,4 +1,4 @@
-The Windows implementation is by far the most complex implementation, mainly due to the complex model how composite USB devices are presented in APIs. A particular style of APIs using variable length structs and functions with many arguments do not make it easier.
+The Windows implementation is by far the most complex implementation, mainly due to the complex model how composite USB devices are presented in APIs. A particular style of APIs using variable length structs and functions with many arguments are not helpful either.
 
 Also see [Windows reference code](https://github.com/manuelbl/JavaDoesUSB/tree/main/reference/windows).
 
@@ -18,7 +18,7 @@ A further challenges is to figure out which USB interfaces the child device is r
 
 # Device monitoring
 
-Notifications about connected and disconnected devices are registered with the *Kernel32* function [`RegisterDeviceNotification`](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerdevicenotificationw), and not with a Setup API function as one would expect. In line with the original Windows architecture, notification messages are sent to a window. To receive them, a so called *Message-Only Window" is created. It never appears on screen and is excluded from most enumeration of windows to not confuse UI applications.
+Notifications about connected and disconnected devices are registered with the *Kernel32* function [`RegisterDeviceNotification`](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerdevicenotificationw), and not with a Setup API function as one would expect. In line with the original Windows architecture, notification messages are sent to a window. To receive them, a so called *Message-Only Window" is created. It never appears on screen and is excluded from most window enumerations to not confuse UI applications.
 
 An upcall stub of the Foreign Function & Memory API is used to register Java code as the message handler for the window.
 
@@ -27,7 +27,7 @@ The background process waits in a window message loop for the next event.
 
 # Communication with the device
 
-As described in [Composite Devices and Interface Associations](Composite-Devices-and-Interface-Associations), a composite USB device consists of multiple function and each function is represented as a seperate Windows device in Windows. Before communicating with an endpoint, the correct child device and the correct interface must be opened.
+As described in [Composite Devices and Interface Associations](Composite-Devices-and-Interface-Associations), a composite USB device consists of multiple functions, and each function is represented as a seperate Windows device in Windows. Before communicating with an endpoint, the correct child device and the correct interface must be opened.
 
 There are no APIs to retrieve the list of functions. So the configuration descriptor (including the interface association descriptors) is parsed. The result is a list of functions. Each function consists of the interface number of the first interface and the count of interfaces. This is matched with the details of the child devices.
 
@@ -38,8 +38,12 @@ This complexity also affects control transfers. If the recipient is an interface
 Aside from the challenges with composite devices and multiple interface, the *WinUSB* APIs are straightforward to use from Java. They have limitations though as they do not support changing the device configuration or using USB 3 streams.
 
 
-# `GetLastError()`
+# Asynchronous task completion thread
 
-The Windows implementation suffers from a short-coming in the current state of the Foreign Function & Memory API: the last error code is sometimes overwritten by the JVM. There is currently no solution for it.
+Asynchronous operations use so called *Overlapped I/O* and an [`OVERLAPPED`](https://learn.microsoft.com/en-us/windows/win32/api/minwinbase/ns-minwinbase-overlapped) structure. The completion will be reported to an I/O completion port.
 
-As a workaround, error handling code is reduced, e.g. if a function call indicates an error, it is assumed that it was a timeout as the real error reason cannot be determined reliably.
+The background thread waits for completion packets on the I/O completion port. Each USB device is associated with the completion port.
+
+Additionally, the background thread maintains a pool of `OVERLAPPED` instances and manages their (temporary) relationship to a `Transfer` instance.
+
+Timeouts on transfer operations are implemented using `Object.wait()` and `Object.notify()` on the `Transfer` instance.
