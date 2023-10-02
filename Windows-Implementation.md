@@ -11,9 +11,11 @@ In order to get details about a USB device, a [`DeviceIoControl`](https://learn.
 
 Composite devices are represented as a parent and multiple child devices. The code assumes that a device is a composite device if `usbccgp` (USB Generic Parent Driver) is used as the device's driver (Windows calls it "device service").
 
-Enumerating the child devices is not too difficult but determining the device path is. The implemented solution is to open the registry key for device configuration information ([`SetupDiOpenDiRegKey`](https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdiopendevregkey)), lookup the registry value `DeviceInterfaceGUIDs`, split it into a list of GUIDs and finally use the Setup API for each one to look up the device path until the first one succeeds.
+Enumerating the child devices is not too difficult but determining the device path is. The implemented solution is to open the registry key for device configuration information ([`SetupDiOpenDiRegKey`](https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdiopendevregkey)), lookup the registry value `DeviceInterfaceGUIDs`, split it into a list of GUIDs and finally use the Setup API for each one to look up the device path until the first one succeeds. 
 
 A further challenges is to figure out which USB interfaces the child device is responsible for as this information will be needed to use the *WinUSB* APIs. A child device can be responsible for a single USB interface, or for multiple ones. In the case of multiple ones, they must have consecutive numbers (given how interface associations work). The implemented solution determines uses the list of hardware IDs and scans them for the pattern `USB\VID_nnnn&PID_nnnn&MI_nn`. The last 2 digits (`nn`) in this pattern represent the number of the child device's first interface. The pattern is documented by Microsoft in [Multiple-Interface USB Devices](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/standard-usb-identifiers#multiple-interface-usb-devices). But it is unclear if this will always stay like this.
+
+In order to open an interface of a composite device, the child device of the particular composite function must be opened first (using [CreateFileW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)) and then the first interface of the function (using [WinUsb_Initialize](https://learn.microsoft.com/de-de/windows/win32/api/winusb/nf-winusb-winusb_initialize)). If the interface to be opened is not the first interface of the function, then it must be additionally claimed using [WinUsb_GetAssociatedInterface](https://learn.microsoft.com/de-de/windows/win32/api/winusb/nf-winusb-winusb_getassociatedinterface).
 
 
 # Device monitoring
@@ -23,6 +25,8 @@ Notifications about connected and disconnected devices are registered with the *
 An upcall stub of the Foreign Function & Memory API is used to register Java code as the message handler for the window.
 
 The background process waits in a window message loop for the next event.
+
+For composite devices, the notification about a connected device refers to the parent device. When it is received, the child devices are likely not yet ready and the Setup API will return an empty or incomplete list of child instance IDs. Thus, get information about child devices is delayed until the first interface is claimed and the child's device path is actually needed. Even then, the device path information might not be available yet. This case can be detected (composite device and missing child information). So claiming the interface is retried several times until it succeeds or 3 seconds have passed.
 
 
 # Communication with the device
