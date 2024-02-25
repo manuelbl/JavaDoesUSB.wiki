@@ -12,7 +12,7 @@ Some devices use multiple USB interfaces, but the interfaces should be treated a
 
 # Composite devices with interface associations
 
-A single USB device be a composite device and use interface associations at the same time. An example are the STM Nucleo development boards. The integrated ST-Link debug adapter provides three functions: the ST-Link debugging protocol, a mass storage device for uploading firmware and a virtual serial port for serial communication with the microcontroller. The virtual serial port consists of two interfaces, the other functions of a single interface each, for a total of 4 interfaces. An interface association descriptor ensures that the two CDC interfaces are combined. So when the board is plugged in, three devices (or functions) will appear in the operating system.
+A single USB device can be a composite device and use interface associations at the same time. An example are the STM Nucleo development boards. The integrated ST-Link debug adapter provides three functions: the ST-Link debugging protocol, a mass storage device for uploading firmware and a virtual serial port for serial communication with the microcontroller. The virtual serial port consists of two interfaces, the other functions of a single interface each, for a total of 4 interfaces. An interface association descriptor ensures that the two CDC interfaces are combined. So when the board is plugged in, three devices (or functions) will appear in the operating system.
 
 The below illustration depicts the 4 interfaces, the IAD and the 3 resulting functions:
 
@@ -25,4 +25,4 @@ These concepts are mainly relevant for the Windows implementation of this librar
 
 If a device implements a single function, there are no child devices. Instead, the parent device is opened and its handle is used to open the interface(s).
 
-This complexity does not no exist on Linux and macOS.
+This complexity does not exist on Linux and macOS.

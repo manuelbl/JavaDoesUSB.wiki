@@ -1,8 +1,8 @@
-MacOS has good support for USB devices and appropriate APIs. Using the APIs from with the Foreign Function & Memory API unfortunately is somewhat more involved for several reasons:
+MacOS has good support for USB devices and appropriate APIs. Using the APIs from with the Foreign Function And Memory API unfortunately is somewhat more involved for several reasons:
 
-- Many APIs follow the design of the [Component Object Model (COM)](https://en.wikipedia.org/wiki/Component_Object_Model). It probably seemed like a good idea at the time. But COM didn't prevail as it is too complex to use. It's even too complex for Apple's documentation as the the same method appears in multiple versions of the same interface buto only one of them is documented. Each one has a documentation page. But it's very difficult to find the one with the description.
+- Many APIs follow the design of the [Component Object Model (COM)](https://en.wikipedia.org/wiki/Component_Object_Model). It probably seemed like a good idea at the time. But COM didn't prevail as it is too complex to use. It's even too complex for Apple's documentation as the same method appears in multiple versions of the same interface but only one of them is documented. Each one has a documentation page. But it's very difficult to find the one with the description.
 
-- Some APIs use Core Foundation data types. They are quite easy to use in Objective-C or Swift but far more complex from C from Java.
+- Some APIs use Core Foundation data types. They are quite easy to use in Objective-C or Swift but far more complex from C or Java.
 
 Also see [macOS reference code](https://github.com/manuelbl/JavaDoesUSB/tree/main/reference/macos).
 
@@ -25,25 +25,25 @@ The callback makes use of function upcalls (of the Foreign Function and Memory A
 
 For the communication with a USB device, the IOKit USB functions are used. Converting an IO registry entry to an IOKit interface is quite obscure. It's the gateway into the COM world.
 
-The COM objects are referred to by interfaces, which are basically pointers to a instance memory. At offset 0, the instance memory contains a pointer to a table with all the interface methods. This is basically the layout of C++ objects, which also have a pointer to the so called *vtable* at the start of the object.
+The COM objects are referred to by interfaces, which are basically pointers to an object instance. At offset 0, the instance memory contains a pointer to a table with all the interface methods. It is basically the layout of C++ objects, which also have a pointer to the so called *vtable* at the start of the object.
 
 The confusing part is that the C structs like `IOUSBDeviceInterface` define the *vtable* layout and not the object layout. This was probably chosen because the object layout is private, while the *vtable* layout must be public. The result is that the typical data type is not `IOUSBDeviceInterface *` (a pointer to `IOUSBDeviceInterface`) but `IOUSBDeviceInterface * *` (a pointer to a pointer to a struct). So there are a lot of indirections involved.
 
-*jextract* is capable of generating the Java code for structs like `IOUSBDeviceInterface` consisting of function pointers only. That code includes methods to call these functions. However, it does not include code for dereferencing the instance pointer to get at the vtable. Thus, a wrapper is needed for each function (see [net.codecrete.usb.macos.IoKitUSB](https://github.com/manuelbl/JavaDoesUSB/blob/main/java-does-usb/src/main/java/net/codecrete/usb/macos/IoKitUSB.java)).
+*jextract* is capable of generating the Java code for structs like `IOUSBDeviceInterface` consisting of function pointers only. That code includes methods to call these functions. However, it does not include code for dereferencing the instance pointer to get at the vtable. Thus, a wrapper is needed for each function (see [net.codecrete.usb.macos.IoKitUsb](https://github.com/manuelbl/JavaDoesUSB/blob/main/java-does-usb/src/main/java/net/codecrete/usb/macos/IoKitUsb.java)).
 
 
 # Endpoints and interfaces
 
 A minor annoyance of IOKit USB is that it neither uses endpoint numbers nor endpoint addresses to refer to endpoints. Instead, it assigns each endpoint an index. This index must first be queried. In the code, this index is called *pipe index*.
 
-A further annoyance is that – given an interface number – there is no function to open a USB interface. Instead, an iterator object must be created and configured to enumerate all interfaces and then query each interface's number. It's over-engineered and requires unnucessarily many lines of codes.
+A further annoyance is that – given an interface number – there is no function to open a USB interface. Instead, an iterator object must be created and configured to enumerate all interfaces and then query each interface's number. It's over-engineered and requires unnecessarily many lines of codes.
 
 
 # Asynchronous transfers
 
-Asynchornous transfers are straight-foward. In particular, the completion handler background thread is simple. It's just executes a run loop and maintains a mapping between transfer request IDs and the actual `Transfer` instance. Additionally, it creates an upcall stub suitable for the `callback` argument in the asynchronous USB functions.
+Asynchronous transfers are straight-forward. In particular, the completion handler background thread is simple. It just executes a run loop and maintains a mapping between transfer request IDs and the actual `Transfer` instance. Additionally, it creates an upcall stub suitable for the `callback` argument in the asynchronous USB functions.
 
-Each USB device will be registered as an event source for the run loop. This can happend at any time without interacting with the background thread. Submitting asynchronous requests doesn't require any interaction with the background thread either.
+Each USB device will be registered as an event source for the run loop. This can happen at any time without interacting with the background thread. Submitting asynchronous requests doesn't require any interaction with the background thread either.
 
 
 # Transfers with timeouts

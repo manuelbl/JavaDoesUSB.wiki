@@ -1,13 +1,13 @@
-The Windows implementation is by far the most complex implementation, mainly due to the complex model how composite USB devices are presented in APIs. A particular style of APIs using variable length structs and functions with many arguments are not helpful either.
+The Windows implementation is by far the most complex implementation, mainly due to the complex model of how composite USB devices are presented in APIs. A particular style of APIs using variable length structs and functions with many arguments are not helpful either.
 
 Also see [Windows reference code](https://github.com/manuelbl/JavaDoesUSB/tree/main/reference/windows).
 
 
 # Device enumeration
 
-For device enumeration, the Setup API is used. As the name already implies, it was built for a different purpose and it's not obvious from the documentation how to get information about USB devices.
+For device enumeration, the Setup API is used. As the name already implies, it was built for a different purpose, and it isn't obvious from the documentation how to get information about USB devices.
 
-In order to get details about a USB device, a [`DeviceIoControl`](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-deviceiocontrol) request is made using [`IOCTL_USB_GET_NODE_CONNECTION_INFORMATION_EX`](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/usbioctl/ni-usbioctl-ioctl_usb_get_node_connection_information_ex). The request is not issued to the device but rather to the USB hub. So the USB hub must be opened first. That way the USB device and configuration descriptors can be received without directly opening the USB device, which is not possible for devices already in use or devices not using the *WinUSB* driver.
+In order to get details about a USB device, a [`DeviceIoControl`](https://learn.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-deviceiocontrol) request is made using [`IOCTL_USB_GET_NODE_CONNECTION_INFORMATION_EX`](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/usbioctl/ni-usbioctl-ioctl_usb_get_node_connection_information_ex). The request is not issued to the device but rather to the USB hub device where the device is connected to. So the USB hub must be opened first. That way the USB device and configuration descriptors can be received without directly opening the USB device, which is not possible for devices already in use or devices not using the *WinUSB* driver.
 
 Composite devices are represented as a parent and multiple child devices. The code assumes that a device is a composite device if `usbccgp` (USB Generic Parent Driver) is used as the device's driver (Windows calls it "device service").
 
@@ -22,11 +22,11 @@ In order to open an interface of a composite device, the child device of the par
 
 Notifications about connected and disconnected devices are registered with the *Kernel32* function [`RegisterDeviceNotification`](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerdevicenotificationw), and not with a Setup API function as one would expect. In line with the original Windows architecture, notification messages are sent to a window. To receive them, a so called *Message-Only Window* is created. It never appears on screen and is excluded from most window enumerations to not confuse UI applications.
 
-An upcall stub of the Foreign Function & Memory API is used to register Java code as the message handler for the window.
+An upcall stub of the Foreign Function And Memory API is used to register Java code as the message handler for the window.
 
 The background process waits in a window message loop for the next event.
 
-For composite devices, the notification about a connected device refers to the parent device. When it is received, the child devices are likely not yet ready and the Setup API will return an empty or incomplete list of child instance IDs. Thus, get information about child devices is delayed until the first interface is claimed and the child's device path is actually needed. Even then, the device path information might not be available yet. This case can be detected (composite device and missing child information). So claiming the interface is retried several times until it succeeds or 3 seconds have passed.
+For composite devices, the notification about a connected device refers to the parent device. When it is received, the child devices are likely not yet ready and the Setup API will return an empty or incomplete list of child instance IDs. Thus, retrieving information about child devices is delayed until the first interface is claimed and the child's device path is actually needed. Even then, the device path information might not be available yet. This case can be detected (composite device and missing child information). So claiming the interface is retried several times until it succeeds or 3 seconds have passed.
 
 
 # Communication with the device
